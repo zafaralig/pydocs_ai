@@ -11,6 +11,16 @@ RAG stands for **Retrieval-Augmented Generation**. Instead of asking an LLM to a
 
 This is why it's called RAG. It's the same idea as giving an open-book exam instead of a closed-book one.
 
+## Knowledge base scope
+
+The chatbot covers documentation for:
+- **Python** — official docs (syntax, built-ins, standard library)
+- **Data science** — pandas, numpy, scipy, scikit-learn, matplotlib, seaborn, plotly
+- **Quant / Finance** — yfinance, statsmodels, ta, cvxpy, pyportfolioopt, quantstats
+
+All docs are downloaded manually by the user and placed in `data/input/<library-name>/`.
+Files can be HTML (parsed with BeautifulSoup) or plain text/rst/md (read directly).
+
 ---
 
 ## Our pipeline
