@@ -117,10 +117,28 @@ def load_all_docs(input_dir):
     return docs
 
 
+def save_parsed_docs(docs, output_dir):
+    os.makedirs(output_dir, exist_ok=True)
+
+    # Group by library and save one JSON file per library.
+    # One file per library (not one giant file) so you can inspect or
+    # re-process a single library without loading everything.
+    by_library = {}
+    for doc in docs:
+        by_library.setdefault(doc["library"], []).append(doc)
+
+    for library, library_docs in by_library.items():
+        output_path = os.path.join(output_dir, f"{library}.json")
+        with open(output_path, "w", encoding="utf-8") as f:
+            json.dump(library_docs, f, ensure_ascii=False, indent=2)
+        print(f"  Saved {len(library_docs)} docs → {output_path}")
+
+
 if __name__ == "__main__":
     input_dir = os.path.join("data", "input")
-    print("Scanning files...")
+    output_dir = os.path.join("data", "processed", "parsed")
 
+    print("Scanning files...")
     docs = load_all_docs(input_dir)
 
     print(f"\nTotal documents loaded: {len(docs)}")
@@ -129,5 +147,6 @@ if __name__ == "__main__":
     for library, count in sorted(by_library.items()):
         print(f"  {library}: {count} files")
 
-    print("\n--- Sample (first doc, first 300 chars) ---")
-    print(docs[0]["text"][:300])
+    print(f"\nSaving to {output_dir}...")
+    save_parsed_docs(docs, output_dir)
+    print("\nDone.")
