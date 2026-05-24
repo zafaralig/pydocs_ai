@@ -1,0 +1,12 @@
+beautifulsoup4
+lxml
+FlagEmbedding
+chromadb
+ollama
+streamlit
+
+pandas
+numpy
+matplotlib
+seaborn
+scikit-learn
