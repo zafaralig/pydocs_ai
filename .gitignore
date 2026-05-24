@@ -11,7 +11,7 @@ build/
 venv/
 env/
 
-# Data (can be large, regenerated from scraping)
+# Data — input docs (downloaded manually) and generated DB files
 data/
 
 # Environment variables / secrets

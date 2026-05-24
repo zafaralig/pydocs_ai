@@ -4,12 +4,12 @@ A learning project that builds a RAG-based chatbot to help with Python syntax an
 
 ## What it does
 
-1. Fetches Python official documentation from the internet
+1. Reads Python official documentation from a local input folder (manually downloaded, not scraped)
 2. Parses and chunks the docs into meaningful pieces
-3. Embeds those chunks into vectors using an open-source model
-4. Stores vectors in a local vector database
-5. At query time, finds the most relevant doc chunks and passes them to an open-source LLM
-6. Returns helpful answers about Python syntax, built-ins, and small code fixes
+3. Embeds those chunks into vectors using BGE-M3
+4. Stores vectors in a local ChromaDB database
+5. At query time, finds the most relevant doc chunks and passes them to a local LLM via Ollama
+6. Returns helpful answers about Python syntax, built-ins, and small code fixes via a Streamlit UI
 
 ## Why this project exists
 
@@ -17,13 +17,14 @@ This is a step-by-step learning project for understanding RAG (Retrieval-Augment
 
 ## Tech stack (planned)
 
-| Layer       | Tool                         | Why                                      |
-|-------------|------------------------------|------------------------------------------|
-| Doc source  | `requests` + `BeautifulSoup` | Simple HTML scraping of docs.python.org  |
-| Embeddings  | `sentence-transformers`      | Free, local, no API key needed           |
-| Vector DB   | `ChromaDB`                   | Lightweight, runs locally, easy to use   |
-| LLM         | Ollama (local)               | Free, open-source, runs on your machine  |
-| CLI/UI      | TBD                          | Will decide once core pipeline works     |
+| Layer       | Tool              | Why                                                           |
+|-------------|-------------------|---------------------------------------------------------------|
+| Doc source  | Local folder      | Python official docs downloaded manually into `data/input/`   |
+| HTML parser | BeautifulSoup     | Parse downloaded HTML files, extract clean text               |
+| Embeddings  | BGE-M3            | Strong multilingual model, runs locally, no API key           |
+| Vector DB   | ChromaDB          | Lightweight, runs locally, easy to use                        |
+| LLM         | Ollama            | Free, open-source, runs on your machine                       |
+| UI          | Streamlit         | Simple Python-native web UI, easy to iterate on               |
 
 ## Project structure
 

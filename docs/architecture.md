@@ -16,18 +16,17 @@ This is why it's called RAG. It's the same idea as giving an open-book exam inst
 ## Our pipeline
 
 ```
-docs.python.org
+Python official docs (downloaded manually by user)
       │
       ▼
-  [ Scraper ]           ← requests + BeautifulSoup
-  Fetch HTML pages
+  data/input/           ← local folder, gitignored
       │
       ▼
   [ Parser/Chunker ]    ← custom logic
-  Split into text chunks (~500 tokens each)
+  Read files, extract clean text, split into chunks (~500 tokens)
       │
       ▼
-  [ Embedder ]          ← sentence-transformers
+  [ Embedder ]          ← BGE-M3
   Convert each chunk to a vector (list of numbers)
       │
       ▼
@@ -45,20 +44,21 @@ docs.python.org
   Prompt = "Answer using these docs: {chunks}\nQuestion: {q}" │
       │                                                        │
       ▼                                                        │
-  Answer to user ◄────────────────────────────────────────────┘
+  Streamlit UI  ◄─────────────────────────────────────────────┘
 ```
 
 ---
 
 ## Why each tool
 
-### requests + BeautifulSoup
-Simple and readable. We're only scraping one well-structured site (docs.python.org), so we don't need Scrapy or Playwright. The HTML is static.
+### BeautifulSoup
+Used to parse the locally downloaded Python HTML documentation files. No internet fetching — we read files from `data/input/` and use BeautifulSoup to extract clean text (strip navigation, headers, footers, keep the actual content).
 
-### sentence-transformers
-- Runs fully on your machine (no API key or internet needed after install)
-- The model `all-MiniLM-L6-v2` is small (~80MB) but produces good embeddings
-- An *embedding* is just a list of ~384 numbers that captures the *meaning* of a sentence
+### BGE-M3
+- Developed by BAAI, completely free and open-source
+- Runs fully on your machine after the model downloads once (~2GB)
+- Produces 1024-dimensional embeddings — richer representation than smaller models
+- An *embedding* is just a list of numbers that captures the *meaning* of a sentence — similar meanings produce similar number lists
 
 ### ChromaDB
 - Zero configuration — just `pip install chromadb` and use it like a dictionary
