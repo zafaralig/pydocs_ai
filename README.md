@@ -32,7 +32,7 @@ This is a step-by-step learning project for understanding RAG (Retrieval-Augment
 pydocs_ai/
 ├── docs/               # Architecture notes and design decisions
 ├── src/
-│   ├── scraper/        # Fetch and parse Python docs
+│   ├── parser/         # Parse downloaded docs (HTML, txt, md, ipynb, etc.)
 │   ├── embeddings/     # Vectorise text chunks
 │   ├── vectordb/       # Store and query embeddings
 │   └── chatbot/        # LLM integration and chat loop
