@@ -10,3 +10,16 @@ numpy
 matplotlib
 seaborn
 scikit-learn
+scipy
+
+# Quant / Finance
+yfinance
+plotly
+statsmodels
+ta
+openpyxl
+pdfplumber
+cvxpy
+pyportfolioopt
+quantstats
+tiktoken
