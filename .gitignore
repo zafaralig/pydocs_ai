@@ -19,7 +19,6 @@ data/
 .env.*
 
 # IDE
-.vscode/
 .idea/
 *.swp
 
