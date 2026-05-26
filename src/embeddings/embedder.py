@@ -6,33 +6,33 @@ import tiktoken
 import chromadb
 from FlagEmbedding import BGEM3FlagModel
 
-CHUNK_SIZE = 800
-CHUNK_OVERLAP = 100
-MIN_CHUNK_SIZE = 200
-BATCH_SIZE = 32
-PARSED_DIR = os.path.join("data", "processed", "parsed")
-CHROMA_DIR = os.path.join("data", "processed", "chromadb")
-COLLECTION_NAME = "docs"
+chunk_size = 800
+chunk_overlap = 100
+min_chunk_size = 200
+batch_size = 32
+parsed_dir = os.path.join("data", "processed", "parsed")
+chroma_dir = os.path.join("data", "processed", "chromadb")
+collection_name = "docs"
 
 # cl100k_base is GPT-4's tokenizer — a good approximation for token counting
 # with any model. We use it only for counting/splitting, not for embedding.
-TOKENIZER = tiktoken.get_encoding("cl100k_base")
+tokenizer = tiktoken.get_encoding("cl100k_base")
 
 
 def chunk_text(text):
-    token_ids = TOKENIZER.encode(text)
+    token_ids = tokenizer.encode(text)
 
-    if len(token_ids) <= CHUNK_SIZE:
+    if len(token_ids) <= chunk_size:
         return [text]
 
     chunks = []
-    step = CHUNK_SIZE - CHUNK_OVERLAP
+    step = chunk_size - chunk_overlap
     start = 0
 
     while start < len(token_ids):
-        end = min(start + CHUNK_SIZE, len(token_ids))
-        chunk_text = TOKENIZER.decode(token_ids[start:end])
-        chunks.append(chunk_text)
+        end = min(start + chunk_size, len(token_ids))
+        chunk = tokenizer.decode(token_ids[start:end])
+        chunks.append(chunk)
         if end == len(token_ids):
             break
         start += step
@@ -41,8 +41,8 @@ def chunk_text(text):
     # A tiny tail chunk can score misleadingly high on similarity but gives
     # the LLM almost no context to generate a useful answer from.
     if len(chunks) > 1:
-        tail_tokens = len(TOKENIZER.encode(chunks[-1]))
-        if tail_tokens < MIN_CHUNK_SIZE:
+        tail_tokens = len(tokenizer.encode(chunks[-1]))
+        if tail_tokens < min_chunk_size:
             merged = chunks[-2] + " " + chunks[-1]
             chunks = chunks[:-2] + [merged]
 
@@ -73,11 +73,11 @@ def load_model():
 
 
 def get_collection():
-    os.makedirs(CHROMA_DIR, exist_ok=True)
-    client = chromadb.PersistentClient(path=CHROMA_DIR)
+    os.makedirs(chroma_dir, exist_ok=True)
+    client = chromadb.PersistentClient(path=chroma_dir)
     # get_or_create so re-running the embedder doesn't wipe existing data.
     collection = client.get_or_create_collection(
-        name=COLLECTION_NAME,
+        name=collection_name,
         metadata={"hnsw:space": "cosine"},
     )
     return collection
@@ -86,8 +86,8 @@ def get_collection():
 def embed_and_store(model, collection, chunks, metadatas, ids):
     output = model.encode(
         chunks,
-        batch_size=BATCH_SIZE,
-        max_length=CHUNK_SIZE,
+        batch_size=batch_size,
+        max_length=chunk_size,
     )
     embeddings = output["dense_vecs"].tolist()
 
@@ -123,7 +123,7 @@ def process_library(library_file, model, collection):
             })
             batch_ids.append(chunk_id)
 
-            if len(batch_chunks) == BATCH_SIZE:
+            if len(batch_chunks) == batch_size:
                 embed_and_store(model, collection, batch_chunks, batch_metadatas, batch_ids)
                 total_chunks += len(batch_chunks)
                 batch_chunks, batch_metadatas, batch_ids = [], [], []
@@ -139,8 +139,8 @@ def process_library(library_file, model, collection):
 
 if __name__ == "__main__":
     library_files = sorted([
-        os.path.join(PARSED_DIR, f)
-        for f in os.listdir(PARSED_DIR)
+        os.path.join(parsed_dir, f)
+        for f in os.listdir(parsed_dir)
         if f.endswith(".json")
     ])
 

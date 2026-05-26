@@ -11,7 +11,7 @@ warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
 
 # Only these extensions carry useful text content for embedding.
 # Everything else (images, CSS, JS, fonts) is skipped.
-SUPPORTED_EXTENSIONS = {".html", ".txt", ".md", ".rst", ".py", ".ipynb"}
+supported_extensions = {".html", ".txt", ".md", ".rst", ".py", ".ipynb"}
 
 
 def get_library_name(filepath):
@@ -92,7 +92,7 @@ def collect_filepaths(input_dir):
         dirs[:] = [d for d in dirs if not d.startswith(".") and d != "__pycache__"]
         for filename in files:
             ext = os.path.splitext(filename)[1].lower()
-            if ext in SUPPORTED_EXTENSIONS:
+            if ext in supported_extensions:
                 filepaths.append(os.path.join(root, filename))
     return filepaths
 
