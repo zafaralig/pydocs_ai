@@ -91,7 +91,7 @@ def embed_and_store(model, collection, chunks, metadatas, ids):
     )
     embeddings = output["dense_vecs"].tolist()
 
-    collection.add(
+    collection.upsert(
         documents=chunks,
         embeddings=embeddings,
         metadatas=metadatas,
