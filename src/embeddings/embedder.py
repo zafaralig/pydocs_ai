@@ -14,8 +14,7 @@ parsed_dir = os.path.join("data", "processed", "parsed")
 chroma_dir = os.path.join("data", "processed", "chromadb")
 collection_name = "docs"
 
-# cl100k_base is GPT-4's tokenizer — a good approximation for token counting
-# with any model. We use it only for counting/splitting, not for embedding.
+# cl100k_base approximates token counts well enough for chunking; loaded once since reloading per call is expensive.
 tokenizer = tiktoken.get_encoding("cl100k_base")
 
 
