@@ -11,7 +11,7 @@ CHUNK_OVERLAP = 100
 MIN_CHUNK_SIZE = 200
 BATCH_SIZE = 32
 PARSED_DIR = os.path.join("data", "processed", "parsed")
-CHROMA_DIR = os.path.join("data", "chromadb")
+CHROMA_DIR = os.path.join("data", "processed", "chromadb")
 COLLECTION_NAME = "docs"
 
 # cl100k_base is GPT-4's tokenizer — a good approximation for token counting
