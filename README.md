@@ -11,11 +11,7 @@ A learning project that builds a RAG-based chatbot to help with Python syntax an
 5. At query time, finds the most relevant doc chunks and passes them to a local LLM via Ollama
 6. Returns helpful answers about Python syntax, built-ins, and small code fixes via a Streamlit UI
 
-## Why this project exists
-
-This is a step-by-step learning project for understanding RAG (Retrieval-Augmented Generation) — the technique of grounding an LLM's answers in a specific knowledge base rather than relying only on its training data.
-
-## Tech stack (planned)
+## Tech stack
 
 | Layer       | Tool              | Why                                                           |
 |-------------|-------------------|---------------------------------------------------------------|
@@ -31,13 +27,12 @@ This is a step-by-step learning project for understanding RAG (Retrieval-Augment
 ```
 pydocs_ai/
 ├── docs/               # Architecture notes and design decisions
+├── data/               # Downloaded and processed data (gitignored)
 ├── src/
 │   ├── parser/         # Parse downloaded docs (HTML, txt, md, ipynb, etc.)
-│   ├── embeddings/     # Vectorise text chunks
-│   ├── vectordb/       # Store and query embeddings
+│   ├── embeddings/     # Chunk and embed text into ChromaDB
+│   ├── vectordb/       # Query embeddings and retrieve relevant chunks
 │   └── chatbot/        # LLM integration and chat loop
-├── data/               # Scraped and processed data (gitignored)
-├── CLAUDE.md           # Instructions for AI coding assistants
 └── requirements.txt    # Python dependencies
 ```
 
