@@ -1,6 +1,7 @@
 import os
 import json
 import hashlib
+import time
 import torch
 import tiktoken
 import chromadb
@@ -149,8 +150,12 @@ if __name__ == "__main__":
     model = load_model()
     collection = get_collection()
 
+    start_time = time.time()
     grand_total = 0
     for library_file in library_files:
         grand_total += process_library(library_file, model, collection)
 
+    elapsed = time.time() - start_time
+    minutes, seconds = divmod(int(elapsed), 60)
     print(f"\nDone. Total chunks stored in ChromaDB: {grand_total}")
+    print(f"Total time: {minutes}m {seconds}s")
