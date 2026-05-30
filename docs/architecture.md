@@ -17,7 +17,7 @@ The chatbot covers documentation for:
 - **Python** — official docs (syntax, built-ins, standard library)
 - **Data science** — pandas, numpy, matplotlib, seaborn, plotly, statsmodels
 - **Quant / Finance** — yfinance, ta, cvxpy, pyportfolioopt, quantstats
-- **RAG tooling** — PyTorch, sentence-transformers, FlagEmbedding, ChromaDB, Ollama, BeautifulSoup, lxml, tiktoken, openpyxl
+- **ML & developer tooling** — PyTorch, sentence-transformers, FlagEmbedding, ChromaDB, Ollama, BeautifulSoup, lxml, tiktoken, openpyxl
 
 All docs are downloaded manually by the user and placed in `data/input/<library-name>/`.
 Files can be HTML (parsed with BeautifulSoup) or plain text / RST / MD / ipynb.
