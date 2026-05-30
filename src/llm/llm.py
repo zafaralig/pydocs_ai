@@ -6,15 +6,13 @@ import requests
 import ollama
 
 sys.path.append(os.path.join(os.path.dirname(__file__), "../.."))
+import config
 from src.vectordb.retriever import retrieve
-
-model = "llama3.2"
-ollama_url = "http://localhost:11434"
 
 
 def ensure_ollama_running():
     try:
-        requests.get(ollama_url, timeout=2)
+        requests.get(config.ollama_url, timeout=2)
         return
     except requests.ConnectionError:
         pass
@@ -28,7 +26,7 @@ def ensure_ollama_running():
 
     for _ in range(20):
         try:
-            requests.get(ollama_url, timeout=1)
+            requests.get(config.ollama_url, timeout=1)
             return
         except requests.ConnectionError:
             time.sleep(0.5)
@@ -54,7 +52,7 @@ def generate(query, chunks):
     ensure_ollama_running()
     prompt = build_prompt(query, chunks)
     response = ollama.chat(
-        model=model,
+        model=config.llm_model,
         messages=[{"role": "user", "content": prompt}],
     )
     return response["message"]["content"]

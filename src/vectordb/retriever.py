@@ -1,11 +1,11 @@
 import os
+import sys
 import torch
 import chromadb
 from FlagEmbedding import BGEM3FlagModel
 
-project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
-chroma_dir = os.path.join(project_root, "data", "processed", "chromadb")
-collection_name = "docs"
+sys.path.append(os.path.join(os.path.dirname(__file__), "../.."))
+import config
 
 _model = None
 _collection = None
@@ -21,16 +21,17 @@ def _load():
             device = "cuda"
         else:
             device = "cpu"
-        _model = BGEM3FlagModel("BAAI/bge-m3", use_fp16=True, device=device)
+        _model = BGEM3FlagModel(config.embedding_model, use_fp16=True, device=device)
 
     if _collection is None:
-        client = chromadb.PersistentClient(path=chroma_dir)
-        _collection = client.get_collection(name=collection_name)
+        client = chromadb.PersistentClient(path=config.chroma_dir)
+        _collection = client.get_collection(name=config.collection_name)
 
 
-def retrieve(query, top_k=5):
+def retrieve(query, top_k=None):
     _load()
 
+    top_k = top_k or config.top_k
     output = _model.encode([query], batch_size=1)
     query_embedding = output["dense_vecs"][0].tolist()
 

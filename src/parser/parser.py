@@ -1,10 +1,14 @@
 import os
 import re
 import json
+import sys
 import warnings
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
+
+sys.path.append(os.path.join(os.path.dirname(__file__), "../.."))
+import config
 
 warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
 
@@ -12,9 +16,6 @@ supported_extensions = {".html", ".txt", ".md", ".rst", ".py", ".ipynb"}
 
 # Filenames that are never useful doc content regardless of library.
 skip_filenames = {"robots.txt", "conf.py", "setup.py", "setupinfo.py"}
-
-# Minimum doc length — filters out stub files (RST stubs, empty pages, etc.)
-min_doc_length = 200
 
 # Block-level elements that should produce a newline break in extracted text.
 # Using separator="" in get_text + explicit newlines after block elements lets
@@ -129,7 +130,7 @@ def process_single_file(filepath):
     try:
         text = parse_file(filepath)
 
-        if len(text.strip()) < min_doc_length:
+        if len(text.strip()) < config.min_doc_length:
             return None
 
         return {
