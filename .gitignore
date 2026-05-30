@@ -25,7 +25,3 @@ data/
 # OS
 .DS_Store
 Thumbs.db
-
-# Jupyter (if we ever use notebooks for exploration)
-.ipynb_checkpoints/
-*.ipynb
