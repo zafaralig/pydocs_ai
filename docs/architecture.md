@@ -101,4 +101,4 @@ Parses locally downloaded HTML docs — strips navigation, headers, footers and 
 | 2    | Done   | Embedder — chunk + embed into ChromaDB   |
 | 3    | Done   | Retriever — top-k chunk lookup           |
 | 4    | Done   | Generator — Ollama answer from chunks    |
-| 5    | Todo   | Streamlit UI — chat interface            |
+| 5    | Done   | Streamlit UI — chat interface            |

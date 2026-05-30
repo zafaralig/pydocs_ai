@@ -10,7 +10,7 @@ A learning project that builds a RAG-based chatbot to answer questions about Pyt
 4. Stores vectors in a local ChromaDB database
 5. At query time, embeds the question, retrieves the most relevant chunks
 6. Passes chunks to a local LLM via Ollama and returns an answer
-7. Streamlit UI for chat interaction _(in progress)_
+7. Streamlit UI for chat interaction
 
 ## Tech stack
 
@@ -47,7 +47,8 @@ pydocs_ai/
 │   ├── llm/                # Build prompt and generate answer via Ollama
 │   │   ├── llm.py
 │   │   └── llm.ipynb
-│   └── chatbot/            # Streamlit UI (in progress)
+│   └── chatbot/            # Streamlit chat UI
+│       └── ask.py
 ├── docs/                   # Architecture notes
 └── requirements.txt
 ```
@@ -70,7 +71,10 @@ python src/parser/parser.py
 # 4. Embed into ChromaDB
 python src/embeddings/embedder.py
 
-# 5. Query from terminal
+# 5. Launch the chat UI
+streamlit run src/chatbot/ask.py
+
+# (or query directly from the terminal)
 python src/llm/llm.py
 ```
 
