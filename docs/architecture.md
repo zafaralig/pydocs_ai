@@ -15,33 +15,32 @@ This is why it's called RAG. It's the same idea as giving an open-book exam inst
 
 The chatbot covers documentation for:
 - **Python** — official docs (syntax, built-ins, standard library)
-- **Data science** — pandas, numpy, scipy, scikit-learn, matplotlib, seaborn, plotly
+- **Data science** — pandas, numpy, scipy, scikit-learn, matplotlib, plotly
 - **Quant / Finance** — yfinance, statsmodels, ta, cvxpy, pyportfolioopt, quantstats
 
 All docs are downloaded manually by the user and placed in `data/input/<library-name>/`.
-Files can be HTML (parsed with BeautifulSoup) or plain text/rst/md (read directly).
+Files can be HTML (parsed with BeautifulSoup) or plain text / RST / MD / ipynb.
 
 ---
 
-## Our pipeline
+## Pipeline
 
 ```
-Python official docs (downloaded manually by user)
+Docs downloaded manually by user
       │
       ▼
   data/input/           ← local folder, gitignored
       │
       ▼
-  [ Parser/Chunker ]    ← custom logic
-  Read files, extract clean text, split into chunks (~500 tokens)
+  [ Parser ]            ← BeautifulSoup + plain text
+  Read files, extract clean text
       │
       ▼
   [ Embedder ]          ← BGE-M3
-  Convert each chunk to a vector (list of numbers)
+  Chunk text (800 tokens, 100 overlap) → embed each chunk → store in ChromaDB
       │
       ▼
-  [ Vector DB ]         ← ChromaDB
-  Store vectors + original text
+  [ ChromaDB ]          ← vector store on disk
       │
       │          ← at query time ─────────────────────────────┐
       ▼                                                        │
@@ -50,8 +49,8 @@ Python official docs (downloaded manually by user)
   top-k matching chunks                                       │
       │                                                        │
       ▼                                                        │
-  [ LLM ]               ← Ollama (local model)               │
-  Prompt = "Answer using these docs: {chunks}\nQuestion: {q}" │
+  [ LLM ]               ← Ollama (llama3.2, runs locally)    │
+  Prompt = system instruction + retrieved chunks + question   │
       │                                                        │
       ▼                                                        │
   Streamlit UI  ◄─────────────────────────────────────────────┘
@@ -62,43 +61,44 @@ Python official docs (downloaded manually by user)
 ## Why each tool
 
 ### BeautifulSoup
-Used to parse the locally downloaded Python HTML documentation files. No internet fetching — we read files from `data/input/` and use BeautifulSoup to extract clean text (strip navigation, headers, footers, keep the actual content).
+Parses locally downloaded HTML docs — strips navigation, headers, footers and extracts clean content. No internet fetching.
 
 ### BGE-M3
 - Developed by BAAI, completely free and open-source
 - Runs fully on your machine after the model downloads once (~2GB)
 - Produces 1024-dimensional embeddings — richer representation than smaller models
-- An *embedding* is just a list of numbers that captures the *meaning* of a sentence — similar meanings produce similar number lists
+- An *embedding* is a list of numbers that captures the *meaning* of text — similar meanings produce similar number lists
 
 ### ChromaDB
 - Zero configuration — just `pip install chromadb` and use it like a dictionary
 - Stores both the vector and the original text together
-- Handles similarity search internally (cosine similarity by default)
+- Handles similarity search internally (cosine similarity)
 
 ### Ollama
 - Runs LLMs locally on your Mac
-- Models like `mistral` or `llama3` are free and work well for code help
+- Using `llama3.2` — free, open-source, works well for code and doc questions
 - No data leaves your machine
 
 ---
 
-## Key concepts to understand
+## Key concepts
 
-| Concept           | Simple explanation                                                |
-|-------------------|-------------------------------------------------------------------|
-| Vector / Embedding | A list of numbers that represents the "meaning" of a text       |
-| Cosine similarity | How similar two vectors are (1.0 = identical meaning, 0 = unrelated) |
-| Chunk             | A small piece of a document (~200-500 words) — smaller = more precise retrieval |
-| Top-k retrieval   | Return the k most similar chunks to the question                 |
-| Context window    | How much text the LLM can see at once — we must fit chunks in it |
+| Concept            | Simple explanation                                                |
+|--------------------|-------------------------------------------------------------------|
+| Vector / Embedding | A list of numbers that represents the "meaning" of a text        |
+| Cosine similarity  | How similar two vectors are (1.0 = identical meaning, 0 = unrelated) |
+| Chunk              | A small piece of a document (800 tokens) — smaller = more precise retrieval |
+| Top-k retrieval    | Return the k most similar chunks to the question                  |
+| Context window     | How much text the LLM can see at once — chunks must fit inside it |
 
 ---
 
-## Steps we build in order
+## Build steps
 
-1. **Scraper** — fetch Python docs HTML, save locally
-2. **Parser** — extract clean text, split into chunks, save as JSON
-3. **Embedder** — load chunks, generate embeddings, store in ChromaDB
-4. **Retriever** — given a query, return top-k relevant chunks
-5. **Generator** — pass chunks + query to Ollama, get answer
-6. **Chat loop** — simple terminal interface tying it all together
+| Step | Status | Description                              |
+|------|--------|------------------------------------------|
+| 1    | Done   | Parser — clean text from HTML/MD/RST/ipynb |
+| 2    | Done   | Embedder — chunk + embed into ChromaDB   |
+| 3    | Done   | Retriever — top-k chunk lookup           |
+| 4    | Done   | Generator — Ollama answer from chunks    |
+| 5    | Todo   | Streamlit UI — chat interface            |

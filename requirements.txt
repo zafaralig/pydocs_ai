@@ -8,7 +8,7 @@ requests==2.34.2
 ollama==0.6.2
 streamlit==1.57.0
 
-# libraries indexed as docs — not required to run the pipeline
+# libraries indexed as docs — not required to run
 # pandas==3.0.3
 # numpy==2.4.6
 # scipy==1.17.1
