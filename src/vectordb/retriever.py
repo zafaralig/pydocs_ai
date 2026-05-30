@@ -3,7 +3,8 @@ import torch
 import chromadb
 from FlagEmbedding import BGEM3FlagModel
 
-chroma_dir = os.path.join("data", "processed", "chromadb")
+project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
+chroma_dir = os.path.join(project_root, "data", "processed", "chromadb")
 collection_name = "docs"
 
 _model = None
