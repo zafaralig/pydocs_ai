@@ -21,7 +21,6 @@ data/
 .env
 .env.*
 
-# AI assistant instructions — local only
 /CLAUDE.md
 
 # IDE
