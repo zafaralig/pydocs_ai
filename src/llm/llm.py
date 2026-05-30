@@ -7,7 +7,6 @@ import ollama
 
 sys.path.append(os.path.join(os.path.dirname(__file__), "../.."))
 import config
-from src.vectordb.retriever import retrieve
 
 
 def ensure_ollama_running():
@@ -59,6 +58,7 @@ def generate(query, chunks):
 
 
 if __name__ == "__main__":
+    from src.vectordb.retriever import retrieve
     query = input("Enter query: ")
     chunks = retrieve(query)
     answer = generate(query, chunks)
