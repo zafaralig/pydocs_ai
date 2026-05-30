@@ -59,7 +59,16 @@ def generate(query, chunks):
 
 if __name__ == "__main__":
     from src.vectordb.retriever import retrieve
+    from src.feedback.feedback import save_feedback
     query = input("Enter query: ")
     chunks = retrieve(query)
     answer = generate(query, chunks)
-    print(f"\n{answer}")
+    print(f"\n{answer}\n")
+
+    rating = input("Feedback — g = good, b = bad, enter = skip: ").strip().lower()
+    if rating == "g":
+        save_feedback(query, answer, 1)
+        print("Saved to good responses.")
+    elif rating == "b":
+        save_feedback(query, answer, 0)
+        print("Saved to bad responses.")

@@ -12,6 +12,7 @@ os.environ["TRANSFORMERS_VERBOSITY"] = "error"
 sys.path.append(os.path.join(os.path.dirname(__file__), "../.."))
 from src.vectordb.retriever import retrieve
 from src.llm.llm import generate
+from src.feedback.feedback import save_feedback
 
 st.set_page_config(
     page_title="StackChat",
@@ -79,11 +80,16 @@ st.caption("Your Offline Python Assistant — powered by local LLM")
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-for message in st.session_state.messages:
+for index, message in enumerate(st.session_state.messages):
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
         if message.get("sources"):
             st.caption("Sources: " + " · ".join(message["sources"]))
+        if message["role"] == "assistant":
+            score = st.feedback("thumbs", key=f"feedback_{index}")
+            if score is not None and not message.get("saved"):
+                save_feedback(message["question"], message["content"], score)
+                message["saved"] = True
 
 if query := st.chat_input("Ask a question..."):
     st.session_state.messages.append({"role": "user", "content": query})
@@ -104,4 +110,7 @@ if query := st.chat_input("Ask a question..."):
         "role": "assistant",
         "content": answer,
         "sources": sources,
+        "question": query,
     })
+    # rerun so the new answer renders through the loop and gets feedback buttons
+    st.rerun()

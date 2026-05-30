@@ -26,3 +26,7 @@ top_k = 5   # number of chunks returned per query
 embedding_model = "BAAI/bge-m3"             # BGE-M3 embedding model (runs locally)
 llm_model       = "llama3.2"                # Ollama model used for answer generation
 ollama_url      = "http://localhost:11434"  # Ollama server address
+
+# Feedback (saved as JSON for later fine-tuning)
+good_response_dir = os.path.join(project_root, "feedback", "good")  # thumbs-up question+answer pairs
+bad_response_dir  = os.path.join(project_root, "feedback", "bad")   # thumbs-down question+answer pairs

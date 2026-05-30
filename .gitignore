@@ -14,6 +14,9 @@ env/
 # Data — input docs (downloaded manually) and generated DB files
 data/
 
+# Feedback — saved question/answer pairs for later fine-tuning
+/feedback/
+
 # Environment variables / secrets
 .env
 .env.*
