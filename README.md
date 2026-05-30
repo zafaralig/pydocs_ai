@@ -24,7 +24,7 @@ A learning project that builds a RAG-based chatbot to answer questions about Pyt
 
 ## Libraries covered
 
-Python built-ins · pandas · numpy · scikit-learn · statsmodels · plotly · matplotlib · yfinance · quantstats · pyportfolioopt · ta · cvxpy · lxml · ChromaDB · Ollama · sentence-transformers · and more
+Python (3.14 standard library) · pandas · numpy · matplotlib · seaborn · plotly · statsmodels · yfinance · quantstats · pyportfolioopt · ta · cvxpy · PyTorch · sentence-transformers · FlagEmbedding · ChromaDB · Ollama · BeautifulSoup · lxml · tiktoken · openpyxl
 
 ## Project structure
 
