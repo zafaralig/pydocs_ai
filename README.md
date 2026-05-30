@@ -1,45 +1,77 @@
 # pydocs_ai
 
-A learning project that builds a RAG-based chatbot to help with Python syntax and small code corrections.
+A learning project that builds a RAG-based chatbot to answer questions about Python and data science / quant library docs — fully local, no API keys.
 
 ## What it does
 
-1. Reads Python official documentation from a local input folder (manually downloaded, not scraped)
-2. Parses and chunks the docs into meaningful pieces
-3. Embeds those chunks into vectors using BGE-M3
+1. Reads docs from a local input folder (manually downloaded — no scraping)
+2. Parses HTML, Markdown, RST, plain text, and Jupyter notebooks into clean text
+3. Chunks and embeds the text using BGE-M3
 4. Stores vectors in a local ChromaDB database
-5. At query time, finds the most relevant doc chunks and passes them to a local LLM via Ollama
-6. Returns helpful answers about Python syntax, built-ins, and small code fixes via a Streamlit UI
+5. At query time, embeds the question, retrieves the most relevant chunks
+6. Passes chunks to a local LLM via Ollama and returns an answer
+7. Streamlit UI for chat interaction _(in progress)_
 
 ## Tech stack
 
-| Layer       | Tool              | Why                                                           |
-|-------------|-------------------|---------------------------------------------------------------|
-| Doc source  | Local folder      | Python official docs downloaded manually into `data/input/`   |
-| HTML parser | BeautifulSoup     | Parse downloaded HTML files, extract clean text               |
-| Embeddings  | BGE-M3            | Strong multilingual model, runs locally, no API key           |
-| Vector DB   | ChromaDB          | Lightweight, runs locally, easy to use                        |
-| LLM         | Ollama            | Free, open-source, runs on your machine                       |
-| UI          | Streamlit         | Simple Python-native web UI, easy to iterate on               |
+| Layer       | Tool          | Why                                                     |
+|-------------|---------------|---------------------------------------------------------|
+| Parser      | BeautifulSoup | Handles HTML docs cleanly, runs locally                 |
+| Embeddings  | BGE-M3        | Strong multilingual model, fully local, no API key      |
+| Vector DB   | ChromaDB      | Lightweight, local, zero config                         |
+| LLM         | Ollama        | Free, open-source, runs on-device                       |
+| UI          | Streamlit     | Simple Python-native web UI                             |
+
+## Libraries covered
+
+Python built-ins · pandas · numpy · scikit-learn · statsmodels · plotly · matplotlib · yfinance · quantstats · pyportfolioopt · ta · cvxpy · lxml · ChromaDB · Ollama · sentence-transformers · and more
 
 ## Project structure
 
 ```
 pydocs_ai/
-├── docs/               # Architecture notes and design decisions
-├── data/               # Downloaded and processed data (gitignored)
+├── config.py               # Central config — paths, model names, chunking params
+├── data/                   # Downloaded and processed data (gitignored)
+│   ├── input/              # Raw docs, one folder per library
+│   └── processed/
+│       ├── parsed/         # Parser output (JSON per library)
+│       └── chromadb/       # ChromaDB vector store
 ├── src/
-│   ├── parser/         # Parse downloaded docs (HTML, txt, md, ipynb, etc.)
-│   ├── embeddings/     # Chunk and embed text into ChromaDB
-│   ├── vectordb/       # Query embeddings and retrieve relevant chunks
-│   └── chatbot/        # LLM integration and chat loop
-└── requirements.txt    # Python dependencies
+│   ├── parser/             # Parse raw docs into clean text
+│   │   └── parser.py
+│   ├── embeddings/         # Chunk text and embed into ChromaDB
+│   │   └── embedder.py
+│   ├── vectordb/           # Retrieve relevant chunks for a query
+│   │   ├── retriever.py
+│   │   └── retriever.ipynb
+│   ├── llm/                # Build prompt and generate answer via Ollama
+│   │   ├── llm.py
+│   │   └── llm.ipynb
+│   └── chatbot/            # Streamlit UI (in progress)
+├── docs/                   # Architecture notes
+└── requirements.txt
 ```
 
 ## Getting started
 
-_Will be filled in as each step is built._
+```bash
+# 1. Clone and set up venv
+git clone https://github.com/zafaralig/pydocs_ai.git
+cd pydocs_ai
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 
-## Learning notes
+# 2. Add docs to data/input/<library-name>/
 
-Each step in the pipeline has a corresponding doc in `docs/` explaining the concept and why we made each design choice.
+# 3. Parse docs
+python src/parser/parser.py
+
+# 4. Embed into ChromaDB
+python src/embeddings/embedder.py
+
+# 5. Query from terminal
+python src/llm/llm.py
+```
+
+Ollama must be running (`ollama serve`) with `llama3.2` pulled (`ollama pull llama3.2`).
